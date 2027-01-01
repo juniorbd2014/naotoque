@@ -19,10 +19,10 @@ android {
 
     defaultConfig {
         applicationId = "br.com.naotoque"
-        minSdk = 26
+        minSdk = 24 // Android 7.0: a versão mais antiga com o atalho das Configurações rápidas
         targetSdk = 36
-        versionCode = 6
-        versionName = "1.5"
+        versionCode = 7
+        versionName = "1.6"
     }
 
     signingConfigs {

@@ -56,6 +56,7 @@ class BrowserActivity : Activity() {
     private var fullScreenView: View? = null
     private var fullScreenCallback: WebChromeClient.CustomViewCallback? = null
     private var refusedAt = 0L
+    private val chrome = Chrome()
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -103,7 +104,7 @@ class BrowserActivity : Activity() {
             settings.allowContentAccess = false
             settings.setSupportMultipleWindows(false)
             webViewClient = Client()
-            webChromeClient = Chrome()
+            webChromeClient = chrome
         }
 
         column = LinearLayout(this).apply {
@@ -201,7 +202,7 @@ class BrowserActivity : Activity() {
 
     private fun handleBack() {
         when {
-            fullScreenView != null -> web.webChromeClient?.onHideCustomView()
+            fullScreenView != null -> chrome.onHideCustomView()
             web.visibility == View.VISIBLE && canGoBackToPage() -> web.goBack()
             web.visibility == View.VISIBLE -> showList()
             // Na lista o "voltar" não faz nada: não há para onde sair com o cadeado fechado.

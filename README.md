@@ -6,8 +6,11 @@ continua, mas ninguém consegue trocar, pausar, sair ou mexer em mais nada.
 ## Baixar e instalar
 
 Baixe o `NaoToque.apk` da [última versão](../../releases/latest) e abra o arquivo no celular
-(Android 8 ou mais novo). O passo a passo está em
+(Android 7 ou mais novo). O passo a passo está em
 [Como instalar o NaoToque.txt](Como%20instalar%20o%20NaoToque.txt).
+
+Não existe versão para iPhone: o iOS não permite que um app bloqueie o toque sobre outros apps.
+No iPhone, o recurso equivalente já vem no sistema: Ajustes → Acessibilidade → Acesso Guiado.
 
 O Google Play Protect costuma bloquear a instalação, porque o app não vem da Play Store e usa o
 serviço de acessibilidade para travar a tela. As instruções explicam como liberar.

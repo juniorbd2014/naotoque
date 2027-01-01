@@ -1,4 +1,4 @@
-COMO INSTALAR O NAOTOQUE (Android 8 ou mais novo)
+COMO INSTALAR O NAOTOQUE (Android 7 ou mais novo; não funciona em iPhone)
 
 1. Abra o arquivo NaoToque.apk no celular e toque em Instalar.
    Se o celular disser que não tem permissão para instalar apps desta fonte,
