@@ -57,6 +57,9 @@ class LockService : AccessibilityService() {
     private var blackoutMin = 0
     private var awaitingCredential = false
     private var awaitingKeyguard = false
+    private var foregroundPkg: String? = null
+    private var promptBasePkg: String? = null
+    private var keyguardHint: View? = null
 
     private var armedView: View? = null
     private var overlay: LockOverlayView? = null
@@ -145,16 +148,27 @@ class LockService : AccessibilityService() {
     override fun onInterrupt() = Unit
 
     override fun onAccessibilityEvent(event: AccessibilityEvent) {
-        // Enquanto a senha do celular está sendo pedida a camada fica escondida. Se outra
-        // tela aparecer (ex.: apertaram "início"), o bloqueio volta imediatamente.
-        if (!locked || !awaitingCredential) return
         if (event.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
         val pkg = event.packageName?.toString() ?: return
-        if (pkg == packageName || pkg == "android" || pkg == "com.android.settings" ||
-            pkg == "com.android.systemui" || pkg == currentKeyboardPackage()
-        ) return
+        if (!awaitingCredential) {
+            // Guarda qual app está na frente (o vídeo, por exemplo).
+            if (!isSystemPackage(pkg)) foregroundPkg = pkg
+            return
+        }
+        // Enquanto a senha do celular está sendo pedida a camada fica escondida. Se OUTRO app
+        // vier para a frente (ex.: apertaram "início"), o bloqueio volta imediatamente. O app que
+        // já estava na frente não conta: ele continua mandando avisos (um vídeo tocando, a tela
+        // reaparecendo depois da tela de bloqueio) e isso derrubava o pedido da senha.
+        // Na tela de bloqueio do sistema nada é conferido: ela mesma protege o celular.
+        if (!locked || awaitingKeyguard) return
+        if (pkg == promptBasePkg || isSystemPackage(pkg)) return
         onCredentialResult(false)
     }
+
+    /** Pacotes do próprio sistema que aparecem durante o pedido da senha (e o NãoToque). */
+    private fun isSystemPackage(pkg: String): Boolean =
+        pkg == packageName || pkg == "android" || pkg == currentKeyboardPackage() ||
+            listOf("systemui", "settings", "biometrics", "keyguard").any { pkg.contains(it) }
 
     // ---------------------------------------------------------------- API usada pelas telas
 
@@ -332,6 +346,7 @@ class LockService : AccessibilityService() {
 
     private fun requestDeviceCredential() {
         awaitingCredential = true
+        promptBasePkg = foregroundPkg
         handler.removeCallbacks(reopenBrowser)
         hideFrame()
         detachOverlay()
@@ -340,6 +355,7 @@ class LockService : AccessibilityService() {
             // Na tela de bloqueio do sistema a própria tela já pede a senha do celular: a camada
             // sai da frente e, se o celular for destravado dentro do prazo, o cadeado abre.
             awaitingKeyguard = true
+            showKeyguardHint()
             return
         }
         startActivity(
@@ -352,6 +368,37 @@ class LockService : AccessibilityService() {
         awaitingCredential = false
         awaitingKeyguard = false
         handler.removeCallbacks(credentialTimeout)
+        keyguardHint?.let { v -> runCatching { wm.removeViewImmediate(v) } }
+        keyguardHint = null
+    }
+
+    /** Aviso (que não pega toque) enquanto se espera o celular ser destravado. */
+    private fun showKeyguardHint() {
+        if (keyguardHint != null) return
+        val view = TextView(this).apply {
+            text = "Destrave o celular para abrir o cadeado"
+            textSize = 15f
+            setTextColor(Color.WHITE)
+            val p = dp(14)
+            setPadding(p, p / 2, p, p / 2)
+            background = GradientDrawable().apply {
+                setColor(0xDDD32F2F.toInt())
+                cornerRadius = dp(24).toFloat()
+            }
+        }
+        val params = WindowManager.LayoutParams(
+            WindowManager.LayoutParams.WRAP_CONTENT,
+            WindowManager.LayoutParams.WRAP_CONTENT,
+            WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE,
+            PixelFormat.TRANSLUCENT
+        ).apply {
+            gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
+            y = dp(LockOverlayView.LOCK_MARGIN_TOP_DP)
+        }
+        wm.addView(view, params)
+        keyguardHint = view
     }
 
     /** Garante que as janelas do estado atual estão na tela (não faz nada se já estiverem). */
