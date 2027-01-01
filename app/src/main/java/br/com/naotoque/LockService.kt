@@ -46,6 +46,7 @@ class LockService : AccessibilityService() {
 
         private const val CREDENTIAL_TIMEOUT_MS = 60_000L
         private const val REOPEN_BROWSER_MS = 1_500L
+        private const val KEYGUARD_POLL_MS = 300L
     }
 
     private val handler = Handler(Looper.getMainLooper())
@@ -88,6 +89,22 @@ class LockService : AccessibilityService() {
         }
     }
     private val credentialTimeout = Runnable { if (awaitingCredential) onCredentialResult(false) }
+
+    /**
+     * Enquanto se espera o celular ser destravado na tela de bloqueio do sistema, confere
+     * diretamente se ela já saiu. O aviso do sistema (USER_PRESENT) nem sempre chega em todos os
+     * aparelhos; sem esta conferência o cadeado ficava sumido, nem aberto nem fechado.
+     */
+    private val keyguardPoll = object : Runnable {
+        override fun run() {
+            if (!locked || !awaitingKeyguard) return
+            if (!km.isKeyguardLocked && !km.isDeviceLocked && km.isDeviceSecure) {
+                unlock()
+            } else {
+                handler.postDelayed(this, KEYGUARD_POLL_MS)
+            }
+        }
+    }
 
     /**
      * Apagar e acender a tela NÃO remove o bloqueio: o cadeado e a camada continuam por cima,
@@ -356,6 +373,7 @@ class LockService : AccessibilityService() {
             // sai da frente e, se o celular for destravado dentro do prazo, o cadeado abre.
             awaitingKeyguard = true
             showKeyguardHint()
+            handler.postDelayed(keyguardPoll, KEYGUARD_POLL_MS)
             return
         }
         startActivity(
@@ -368,6 +386,7 @@ class LockService : AccessibilityService() {
         awaitingCredential = false
         awaitingKeyguard = false
         handler.removeCallbacks(credentialTimeout)
+        handler.removeCallbacks(keyguardPoll)
         keyguardHint?.let { v -> runCatching { wm.removeViewImmediate(v) } }
         keyguardHint = null
     }
