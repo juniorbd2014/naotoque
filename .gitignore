@@ -1,0 +1,22 @@
+# Build e arquivos locais
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+.claude/
+desktop.ini
+
+# Binários: o APK vai nas "Releases" do GitHub, não no código
+*.apk
+*.aab
+instalador/adb/
+
+# Chaves de assinatura nunca entram no repositório
+*.jks
+*.keystore
+keystore.properties
+
+naotoque.py
+
+.vscode/

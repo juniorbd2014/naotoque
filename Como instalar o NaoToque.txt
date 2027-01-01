@@ -1,0 +1,37 @@
+COMO INSTALAR O NAOTOQUE (Android 8 ou mais novo)
+
+1. Abra o arquivo NaoToque.apk no celular e toque em Instalar.
+   Se o celular disser que não tem permissão para instalar apps desta fonte,
+   toque em Configurações nesse aviso e permita.
+
+2. Se aparecer "O app foi bloqueado para proteger seu dispositivo" (Play Protect):
+   - abra a Play Store, toque na sua foto e em Play Protect;
+   - toque na engrenagem e desligue "Verificar apps com o Play Protect";
+   - instale o NaoToque.apk de novo;
+   - volte e ligue o Play Protect outra vez.
+   O bloqueio acontece porque o app não veio da Play Store e usa o serviço de
+   acessibilidade para travar a tela. Ele não coleta dados e só usa a internet
+   para abrir os links que você cadastrar como permitidos.
+
+3. Abra o NaoToque, toque no aviso amarelo, leia e toque em "Concordo".
+   Na tela que abrir, escolha NaoToque em "Apps instalados" e ative.
+   Se a opção estiver bloqueada: Configurações > Apps > NaoToque > menu de três
+   pontinhos > "Permitir configurações restritas", e repita este passo.
+
+COMO USAR
+
+- Toque em "NÃO TOQUE": aparece um cadeado aberto no canto da tela.
+- Abra o vídeo ou app que deve ficar aparecendo e toque no cadeado para travar.
+- Para destravar, toque no cadeado e informe a senha.
+- O "x" ao lado do cadeado aberto tira o cadeado da tela.
+- Em "Configurar tempo e senha" você escolhe a senha e depois de quantos
+  minutos a tela fica preta.
+- Na mesma tela, em "Links permitidos com o cadeado fechado", cadastre os sites
+  que podem ser usados com o cadeado fechado (ex.: khanacademy.org). Com links
+  na lista, fechar o cadeado abre o navegador do NaoToque: a pessoa só navega
+  nesses endereços e todo o resto continua bloqueado. O endereço de um site
+  libera o site inteiro; o endereço de uma página libera só ela. No YouTube, o
+  link de um vídeo libera esse vídeo e o link de uma playlist libera todos os
+  vídeos dela.
+- Apagar e acender a tela não remove o bloqueio. Só a senha ou desligar/
+  reiniciar o celular por completo removem.

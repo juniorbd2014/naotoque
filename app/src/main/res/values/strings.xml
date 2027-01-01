@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">NãoToque</string>
+    <string name="service_description">O NãoToque usa este serviço apenas para colocar uma camada por cima da tela que bloqueia os toques e para abrir o menu de desligar. Ele não lê nem coleta o conteúdo da tela.</string>
+</resources>
